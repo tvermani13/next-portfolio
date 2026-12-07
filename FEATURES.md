@@ -1,6 +1,6 @@
 # next-portfolio — Feature Catalog
 
-Last reviewed: 2026-10-04
+Last reviewed: 2026-12-07
 
 README: [`README.md`](README.md). Runbook: [`RUNBOOK.md`](RUNBOOK.md).
 Implementation handoff: [`SHOWCASE-HANDOFF.md`](SHOWCASE-HANDOFF.md).
@@ -53,8 +53,9 @@ private-source metadata, and no demo, source link, or media. The cards qualify
 potential value and do not report adoption, production status, returns, or
 measured impact. All five identify the owner-confirmed sole developer role with
 AI assistance. Prediction Arb Bot is labeled inactive. Liquidity Optimizer's
-functionality belongs to Smart Vault; it has no separate catalog entry. Only
-TokenSmith currently has a generated detail route.
+functionality belongs to Smart Vault; it has no separate catalog entry.
+TokenSmith and Local Multi-Adapter Specialist Serving (private-source case
+study) currently have generated detail routes.
 
 Unpublished records are not confidentiality controls. Keep all repository
 content and assets safe to publish because the portfolio repository is public.

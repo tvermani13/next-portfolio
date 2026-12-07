@@ -4,6 +4,7 @@ function formatValue(value: number, unit: string): string {
   if (unit === "seconds") return `${value.toFixed(1)} s`;
   if (unit === "score / 5") return `${value.toFixed(2)} / 5`;
   if (unit === "recall") return value.toFixed(3);
+  if (unit === "count") return String(Math.round(value));
   return `${(value * 100).toFixed(1)}%`;
 }
 
@@ -27,8 +28,8 @@ export function EvaluationResults({ evaluations }: Readonly<{ evaluations: Evalu
                 <thead>
                   <tr>
                     <th scope="col">Metric</th>
-                    <th scope="col">Baseline</th>
-                    <th scope="col">Planner</th>
+                    <th scope="col">{evaluation.baselineLabel ?? "Baseline"}</th>
+                    <th scope="col">{evaluation.resultLabel ?? "Planner"}</th>
                     <th scope="col">Interpretation</th>
                   </tr>
                 </thead>
