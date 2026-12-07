@@ -40,6 +40,10 @@ export type Evaluation = {
   title: string;
   method: string;
   scope: string;
+  baselineLabel?: string;
+  resultLabel?: string;
+  previewLabel?: string;
+  previewNote?: string;
   rows: EvaluationRow[];
   limitations: string[];
   evidenceIds: string[];

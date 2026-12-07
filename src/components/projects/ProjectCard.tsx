@@ -11,6 +11,7 @@ function formatMetric(value: number, unit: string): string {
   if (unit === "seconds") return `${value.toFixed(1)}s`;
   if (unit === "score / 5") return value.toFixed(2);
   if (unit === "recall") return value.toFixed(3);
+  if (unit === "count") return String(Math.round(value));
   return `${(value * 100).toFixed(1)}%`;
 }
 
@@ -33,10 +34,14 @@ function ProjectVisual({ project }: Readonly<{ project: Project }>) {
   }
 
   if (project.visual === "evaluation") {
-    const rows = project.caseStudy?.evaluations[0]?.rows.slice(0, 3) ?? [];
+    const firstEvaluation = project.caseStudy?.evaluations[0];
+    const rows = firstEvaluation?.rows.slice(0, 3) ?? [];
+    const previewLabel = firstEvaluation?.previewLabel ?? "Three-pass aggregate · 19 questions";
+    const previewNote =
+      firstEvaluation?.previewNote ?? "Baseline → planner · measured aggregate, limited scope";
     return (
       <div className="project-evaluation-preview">
-        <p className="project-visual-label">Three-pass aggregate · 19 questions</p>
+        <p className="project-visual-label">{previewLabel}</p>
         <dl>
           {rows.map((row) => (
             <div key={row.metric}>
@@ -49,7 +54,7 @@ function ProjectVisual({ project }: Readonly<{ project: Project }>) {
             </div>
           ))}
         </dl>
-        <p className="project-visual-note">Baseline → planner · measured aggregate, limited scope</p>
+        <p className="project-visual-note">{previewNote}</p>
       </div>
     );
   }

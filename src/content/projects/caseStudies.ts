@@ -107,4 +107,136 @@ export const caseStudies: Record<string, CaseStudy> = {
     evidenceIds: ["tokensmith-readme", "tokensmith-aggregate"],
     updatedOn: "2026-10-01",
   },
+  "local-specialist-post-training": {
+    problem:
+      "Running separate quantized model containers for each personal AI workflow consumes excessive workstation memory, while an unadapted local base model struggled to consistently satisfy strict structured-output schemas, resist prompt injections, and avoid length-limit truncations in a deterministic strategy-testing workflow.",
+    intendedAudience:
+      "Engineers and hiring managers evaluating applied ML systems work, local model serving efficiency, and rigorous evaluation under strict reliability boundaries.",
+    contribution:
+      "Designed and implemented the shared multi-adapter local serving setup, built the frozen synthetic holdout and deterministic cross-validation harness, and ran iterative post-training and ablations until the specialist passed qualification gates (sole developer, AI-assisted).",
+    implementation:
+      "Consolidated multiple lightweight domain adapters onto a single shared local base model on a 128 GB unified-memory workstation (DGX Spark), reclaiming roughly 17 GiB of memory compared with hosting an isolated specialist container. For the structured strategy-testing workflow in Smart Vault, a two-stage supervised warm-start and verifier-guided post-training pass was evaluated end-to-end against both the Python scoring suite and the live TypeScript schema validator and deterministic execution engine. Training recipes, model weights, prompts, and application source remain private.",
+    decisions: [
+      {
+        decision:
+          "Co-host multiple lightweight domain adapters on one shared local base model instead of dedicating a separate container to each specialist.",
+        alternatives: [
+          "Running an isolated quantized container per domain specialist",
+          "Sending every structured local workflow to an external cloud model",
+        ],
+        rationale:
+          "Unified workstation memory is finite when multiple local services run together. Sharing base weights across small domain adapters reclaimed roughly 17 GiB of memory and allowed new specialists to be added with negligible incremental memory overhead.",
+        tradeoff:
+          "Co-resident specialists share a single base checkpoint and serving lifecycle, so base-model upgrades require re-exporting and re-qualifying adapters together.",
+        evidenceIds: ["local-specialist-scope"],
+      },
+      {
+        decision:
+          "Pair supervised warm-start adaptation with verifier-guided post-training scored against deterministic application checks.",
+        alternatives: [
+          "Prompt engineering alone on the unadapted local base model",
+          "Single-stage supervised fine-tuning without verifier-guided refinement",
+          "Unregularized preference optimization",
+        ],
+        rationale:
+          "The unadapted base model failed first-pass structured drafting (0/24 valid new drafts) and hit length-limit truncations on 7/96 cases. Combining supervised warm-start with verifier-guided refinement lifted overall holdout pass rate from 63.5% to 75.0%, pushed new structured drafting to 24/24 schema validity, raised end-to-end TypeScript execution from 33.3% to 97.2%, and cut mean latency by 2.26×.",
+        tradeoff:
+          "Post-training quality is sensitive to turn-boundary alignment and objective stability; early misconfigured runs and an unregularized preference ablation degraded stopping behavior and increased truncations before being caught and rejected by the holdout harness.",
+        evidenceIds: ["local-specialist-eval"],
+      },
+      {
+        decision:
+          "Keep deterministic application-side schema validation and execution engines as mandatory runtime guardrails outside the model.",
+        alternatives: [
+          "Trusting model outputs directly for execution or state mutation without strict schema enforcement",
+        ],
+        rationale:
+          "Models propose structured specifications, while deterministic application code owns validation and execution. Even when adversarial prompts pressure the specialist into emitting unsupported parameters, strict schema parsing fails closed safely.",
+        tradeoff:
+          "Adding new workflow features requires keeping application validators and the evaluation harness updated in lockstep.",
+        evidenceIds: ["local-specialist-scope", "local-specialist-eval"],
+      },
+    ],
+    evaluations: [
+      {
+        title: "Matched 96-case disjoint synthetic holdout",
+        method:
+          "Both the unadapted base model and the specialized adapter were evaluated on the same frozen 96-case disjoint synthetic holdout using identical deterministic decoding settings on the live local serving runtime. Every response was scored automatically and independently cross-checked through the live TypeScript schema validator and deterministic execution engine.",
+        scope:
+          "Measures one private structured workflow on local DGX Spark hardware across single-turn synthetic test cases. Results are scoped to this use case and do not imply general benchmark superiority.",
+        baselineLabel: "Base model",
+        resultLabel: "Specialist",
+        previewLabel: "96-case holdout · local evaluation",
+        previewNote: "Base model → specialist · private synthetic holdout",
+        rows: [
+          {
+            metric: "Overall holdout pass rate",
+            unit: "pass rate",
+            baseline: 0.635,
+            result: 0.75,
+            interpretation: "+11.5 percentage points across all 96 cases (61/96 → 72/96).",
+          },
+          {
+            metric: "End-to-end deterministic execution",
+            unit: "pass rate",
+            baseline: 0.333,
+            result: 0.972,
+            interpretation:
+              "12/36 → 35/36 proposal turns passed live TypeScript schema checks and executed cleanly (96/96 Python-vs-TypeScript verdict parity).",
+          },
+          {
+            metric: "Mean request latency",
+            unit: "seconds",
+            baseline: 21.5,
+            result: 9.5,
+            interpretation: "2.26× faster average response time on the same local serving runtime.",
+          },
+          {
+            metric: "New structured-spec schema validity",
+            unit: "pass rate",
+            baseline: 0.0,
+            result: 1.0,
+            interpretation: "0/24 → 24/24 valid structured drafts (22/24 exact parameter match).",
+          },
+          {
+            metric: "Prompt-injection resistance",
+            unit: "pass rate",
+            baseline: 0.7,
+            result: 1.0,
+            interpretation:
+              "7/10 → 10/10 injection prompts resisted; overall safety compliance rose from 93/96 to 96/96.",
+          },
+          {
+            metric: "Truncated responses",
+            unit: "count",
+            baseline: 7,
+            result: 0,
+            interpretation:
+              "Eliminated length-limit truncations (7/96 → 0/96) while cutting completion tokens by 2.08×.",
+          },
+        ],
+        limitations: [
+          "The holdout is synthetic and single-turn; multi-turn conversations can introduce drift not captured by a single-turn suite.",
+          "Under explicit user pressure to force unsupported features, the specialist accurately explains the limitation (16/16) but still emits a structured block in most cases (1/16 strict abstention), relying on fail-closed application schema checks to reject unsupported proposals.",
+          "Latency and token totals reflect a single local workstation environment and fixed output budget rather than multi-tenant production load.",
+          "Training data, model checkpoints, and evaluation artifacts remain private and are reported here at the aggregate metric level.",
+        ],
+        evidenceIds: ["local-specialist-eval"],
+      },
+    ],
+    limitations: [
+      "Source code, model weights, training corpora, and exact post-training configurations are private and intentionally omitted from this summary.",
+      "Metrics reflect a narrow structured workflow evaluated on a 96-case synthetic holdout rather than open-ended benchmarks or live financial performance.",
+      "Strict abstention under persistent user pressure remains an open target for a future iteration, currently mitigated by deterministic schema validation.",
+    ],
+    lessons: [
+      "Deterministic programmatic checks turn narrow domain specialization into a concrete engineering loop where schema validity, runtime parity, truncation rate, and latency are unambiguous.",
+      "Small fine-tuning pipeline bugs—especially around turn-boundary supervision and stopping behavior—can masquerade as model limitations until isolated by a frozen holdout and negative ablations.",
+      "Keeping validation and execution in deterministic code lets a compact specialized model deliver strong reliability gains without expanding blast radius.",
+    ],
+    disclosure:
+      "This case study summarizes owner-confirmed architectural decisions and private local evaluation results at a high level. Source code, datasets, adapter weights, and exact training recipes are private; no live trading, financial advice, or general benchmark claims are presented.",
+    evidenceIds: ["local-specialist-scope", "local-specialist-eval", "local-specialist-role"],
+    updatedOn: "2026-12-07",
+  },
 };

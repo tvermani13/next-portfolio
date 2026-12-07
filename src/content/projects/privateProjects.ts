@@ -2,6 +2,7 @@ import type { EvidenceReference, ProjectMetadata } from "@/content/projects/type
 
 const reviewedOn = "2026-10-02";
 const ownerConfirmedOn = "2026-10-04";
+const specialistUpdateConfirmedOn = "2026-12-07";
 
 function reviewedEvidence(slug: string): EvidenceReference[] {
   return [
@@ -36,7 +37,7 @@ export const privateProjects = [
     title: "Smart Vault",
     kicker: "Personal finance workspace",
     summary:
-      "A personal finance application that brings accounts, transactions, budgets, and liquidity planning into one workspace.",
+      "A personal finance application that brings accounts, transactions, budgets, liquidity planning, and deterministic strategy testing into one workspace.",
     tags: [],
     featured: false,
     visual: "overview",
@@ -53,15 +54,21 @@ export const privateProjects = [
         kind: "owner-confirmed",
         confirmedOn: ownerConfirmedOn,
       },
+      {
+        id: "smart-vault-strategy-workspace",
+        label: "Deterministic strategy-testing workspace scope confirmed by the project owner",
+        kind: "owner-confirmed",
+        confirmedOn: specialistUpdateConfirmedOn,
+      },
     ],
     showcase: {
       publication: "publishable",
-      problem: "Financial activity and upcoming obligations can be difficult to review across separate accounts and tools.",
-      contribution: "Built the finance interface and backend, including liquidity-planning functionality.",
+      problem: "Financial activity, upcoming obligations, and structured strategy ideas can be difficult to review across separate accounts and tools.",
+      contribution: "Built the finance interface and backend, including liquidity-planning flows and a schema-validated, deterministic strategy-testing workspace backed by local model assistance.",
       role: { label: "Sole developer (AI-assisted)", evidenceIds: ["smart-vault-developer-role"] },
-      potentialValue: "Could make it easier to understand cash needs and financial priorities in one place.",
-      evidenceIds: ["smart-vault-scope", "smart-vault-liquidity"],
-      reviewedOn: ownerConfirmedOn,
+      potentialValue: "Could make it easier to understand cash needs, test structured ideas deterministically, and organize financial priorities in one place.",
+      evidenceIds: ["smart-vault-scope", "smart-vault-liquidity", "smart-vault-strategy-workspace"],
+      reviewedOn: specialistUpdateConfirmedOn,
     },
   },
   {
@@ -70,7 +77,7 @@ export const privateProjects = [
     title: "Life Orchestrator",
     kicker: "Personal AI coordination",
     summary:
-      "A personal AI coordination system that manages assistant requests, permissions, and human approvals.",
+      "A personal AI coordination system that manages assistant requests, capability-routed local specialist adapters, permissions, and human approvals.",
     tags: [],
     featured: false,
     visual: "overview",
@@ -79,15 +86,23 @@ export const privateProjects = [
     source: { kind: "private" },
     screenshots: [],
     video: { state: "unavailable" },
-    evidence: reviewedEvidence("life-orchestrator"),
+    evidence: [
+      ...reviewedEvidence("life-orchestrator"),
+      {
+        id: "life-orchestrator-routing",
+        label: "Shared local multi-adapter routing scope confirmed by the project owner",
+        kind: "owner-confirmed",
+        confirmedOn: specialistUpdateConfirmedOn,
+      },
+    ],
     showcase: {
       publication: "publishable",
-      problem: "Personal AI tools need a consistent way to coordinate work while keeping sensitive actions under human control.",
-      contribution: "Built the orchestration backend and operator dashboard, including human-approval workflows.",
+      problem: "Personal AI tools need a consistent way to route specialized tasks while keeping sensitive actions under human control.",
+      contribution: "Built the orchestration backend, shared local multi-adapter routing layer, and operator dashboard with human-approval workflows.",
       role: { label: "Sole developer (AI-assisted)", evidenceIds: ["life-orchestrator-developer-role"] },
-      potentialValue: "Could help people supervise assistant activity and keep permission decisions consistent across tools.",
-      evidenceIds: ["life-orchestrator-scope"],
-      reviewedOn: ownerConfirmedOn,
+      potentialValue: "Could help supervise assistant activity, route domain tasks to specialized local models, and keep permission decisions consistent across tools.",
+      evidenceIds: ["life-orchestrator-scope", "life-orchestrator-routing"],
+      reviewedOn: specialistUpdateConfirmedOn,
     },
   },
   {
@@ -182,5 +197,52 @@ export const privateProjects = [
       evidenceIds: ["prediction-arb-bot-scope", "prediction-arb-bot-inactive"],
       reviewedOn: ownerConfirmedOn,
     },
+  },
+  {
+    slug: "local-specialist-post-training",
+    catalogOrder: 8,
+    title: "Local Multi-Adapter Specialist Serving",
+    kicker: "Domain post-training & local serving",
+    summary:
+      "Replacing per-domain model containers with shared multi-adapter serving and verifier-guided post-training improved a structured local workflow on a 96-case synthetic holdout: 75.0% vs 63.5% overall pass rate, 97.2% vs 33.3% end-to-end deterministic execution, and 9.5s vs 21.5s mean latency.",
+    tags: ["Python", "Local LLMs", "LoRA", "Evals", "TypeScript"],
+    featured: false,
+    visual: "evaluation",
+    publication: "publishable",
+    lifecycle: "active",
+    source: { kind: "private" },
+    screenshots: [],
+    architecture: {
+      title: "Shared multi-adapter serving and validation flow",
+      steps: [
+        "Serve multiple lightweight domain adapters from a single shared local base model instead of duplicating full model containers in memory.",
+        "Specialize narrow structured workflows with verifier-guided post-training measured against a frozen disjoint synthetic holdout.",
+        "Validate every model proposal through strict application-side schemas and deterministic execution code before surfacing results.",
+      ],
+      explanation:
+        "High-level overview of the private local serving and qualification workflow on DGX Spark. Model checkpoints, training recipes, datasets, and application internals remain private.",
+      evidenceIds: ["local-specialist-scope", "local-specialist-eval"],
+    },
+    video: { state: "unavailable" },
+    evidence: [
+      {
+        id: "local-specialist-scope",
+        label: "High-level serving architecture, memory savings, and disclosure boundary confirmed by the project owner",
+        kind: "owner-confirmed",
+        confirmedOn: specialistUpdateConfirmedOn,
+      },
+      {
+        id: "local-specialist-eval",
+        label: "Matched 96-case synthetic holdout metrics and TypeScript runtime cross-check reviewed in private qualification records",
+        kind: "documentation-reviewed",
+        confirmedOn: specialistUpdateConfirmedOn,
+      },
+      {
+        id: "local-specialist-role",
+        label: "Sole developer role, with AI-assisted development, confirmed by the project owner",
+        kind: "owner-confirmed",
+        confirmedOn: specialistUpdateConfirmedOn,
+      },
+    ],
   },
 ] satisfies ProjectMetadata[];

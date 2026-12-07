@@ -83,7 +83,9 @@ export function CaseStudy({ project }: Readonly<{ project: Project & { caseStudy
 
             <section aria-labelledby="case-evidence-title">
               <p className="case-study-section-label">02 / Evidence preview</p>
-              <h2 id="case-evidence-title">What the public materials show</h2>
+              <h2 id="case-evidence-title">
+                {project.source.kind === "private" ? "High-level architecture" : "What the public materials show"}
+              </h2>
               <ProjectMedia project={project} />
               {project.architecture && <ArchitectureDiagram architecture={project.architecture} />}
             </section>
@@ -98,7 +100,12 @@ export function CaseStudy({ project }: Readonly<{ project: Project & { caseStudy
                     <p>{decision.rationale}</p>
                     <p><strong>Tradeoff:</strong> {decision.tradeoff}</p>
                     {decision.alternatives.length > 0 && (
-                      <p><strong>Documented baseline:</strong> {decision.alternatives.join("; ")}</p>
+                      <p>
+                        <strong>
+                          {project.source.kind === "private" ? "Alternatives considered:" : "Documented baseline:"}
+                        </strong>{" "}
+                        {decision.alternatives.join("; ")}
+                      </p>
                     )}
                   </li>
                 ))}
@@ -139,7 +146,9 @@ export function CaseStudy({ project }: Readonly<{ project: Project & { caseStudy
             {evidence.length > 0 && (
               <section aria-labelledby="case-sources-title">
                 <p className="case-study-section-label">Evidence references</p>
-                <h2 id="case-sources-title">Public sources</h2>
+                <h2 id="case-sources-title">
+                  {evidence.some((item) => item.kind === "public-url") ? "Public sources" : "Verification record"}
+                </h2>
                 <ul className="case-study-evidence">
                   {evidence.map((item) => (
                     <li key={item.id}>
